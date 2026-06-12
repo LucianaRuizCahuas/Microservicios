@@ -1,0 +1,49 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: catalog-service
+  namespace: library
+  labels: { release: monitoring }
+spec:
+  selector:
+    matchLabels: { app: catalog-service }
+  endpoints:
+    - { port: http, path: /metrics, interval: 15s }
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: loan-service
+  namespace: library
+  labels: { release: monitoring }
+spec:
+  selector:
+    matchLabels: { app: loan-service }
+  endpoints:
+    - { port: http, path: /metrics, interval: 15s }
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: library-alerts
+  namespace: library
+  labels: { release: monitoring }
+spec:
+  groups:
+    - name: library
+      rules:
+        - alert: CatalogServiceDown
+          expr: up{service="catalog-service"} == 0
+          for: 1m
+          annotations: { summary: "El servicio de catalogo esta caido" }
+        - alert: LoanServiceDown
+          expr: up{service="loan-service"} == 0
+          for: 1m
+          annotations: { summary: "El servicio de prestamos esta caido" }
+        - alert: CatalogTooSlow
+          expr: catalog_delay_ms > 1000
+          for: 1m
+          annotations: { summary: "El catalogo supera el timeout de prestamos" }
+        - alert: TooManyRejectedLoans
+          expr: increase(loan_rejected_total[5m]) > 5
+          annotations: { summary: "Muchos prestamos rechazados por falta de disponibilidad" }

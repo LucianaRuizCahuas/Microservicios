@@ -1,0 +1,14 @@
+{
+  "title": "Biblioteca - Microservicios",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {"type":"stat","title":"Servicios UP","targets":[{"expr":"sum(up{namespace=\"library\"})"}],"gridPos":{"x":0,"y":0,"w":8,"h":6}},
+    {"type":"timeseries","title":"Requests catalogo/min","targets":[{"expr":"sum(rate(catalog_requests_total[5m])) * 60"}],"gridPos":{"x":8,"y":0,"w":8,"h":6}},
+    {"type":"timeseries","title":"Prestamos creados/min","targets":[{"expr":"sum(rate(loan_created_total[5m])) * 60"}],"gridPos":{"x":16,"y":0,"w":8,"h":6}},
+    {"type":"timeseries","title":"Latencia p95 catalogo","targets":[{"expr":"histogram_quantile(0.95, sum(rate(catalog_request_duration_seconds_bucket[5m])) by (le))"}],"gridPos":{"x":0,"y":6,"w":8,"h":6}},
+    {"type":"gauge","title":"Delay catalogo ms","targets":[{"expr":"catalog_delay_ms"}],"gridPos":{"x":8,"y":6,"w":8,"h":6}},
+    {"type":"timeseries","title":"Prestamos rechazados","targets":[{"expr":"increase(loan_rejected_total[5m])"}],"gridPos":{"x":16,"y":6,"w":8,"h":6}}
+  ]
+}
